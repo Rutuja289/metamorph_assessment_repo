@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather Explorer</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #87ceeb; text-align: center; }
+        h1 { color: #fff; }
+        input, button { padding: 8px; margin: 5px; border-radius: 4px; border: none; }
+        button { background-color: #ff9800; color: #fff; cursor: pointer; }
+        button:hover { background-color: #fb8c00; }
+        .weather-card { background: rgba(255,255,255,0.8); padding: 15px; border-radius: 10px; width: 300px; margin: 20px auto; }
+    </style>
+</head>
+<body>
+<h1>Weather Explorer</h1>
+<input type="text" id="city" placeholder="Enter city name">
+<button onclick="getWeather()">Search</button>
+
+<div id="result"></div>
+
+<script>
+    const apiBase = "/api/weather";
+
+    function getWeather() {
+        const city = document.getElementById("city").value;
+        if (!city) return alert("Enter city name");
+        fetch(`${apiBase}?city=${encodeURIComponent(city)}`)
+            .then(res => res.json())
+            .then(data => renderWeather(data));
+    }
+
+    function renderWeather(data) {
+        const container = document.getElementById("result");
+        if (data && data.main) {
+            container.innerHTML = `
+                <div class="weather-card">
+                    <h2>${data.name}, ${data.sys.country}</h2>
+                    <p><strong>Temperature:</strong> ${data.main.temp} °C</p>
+                    <p><strong>Humidity:</strong> ${data.main.humidity}%</p>
+                    <p><strong>Weather:</strong> ${data.weather[0].main} (${data.weather[0].description})</p>
+                    <p><strong>Wind Speed:</strong> ${data.wind.speed} m/s</p>
+                </div>
+            `;
+        } else {
+            container.innerHTML = '<p>City not found</p>';
+        }
+    }
+</script>
+</body>
+</html>

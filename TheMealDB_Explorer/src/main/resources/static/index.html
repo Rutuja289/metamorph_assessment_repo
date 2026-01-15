@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TheMealDB Explorer</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #fff; text-align: center; }
+        h1 { color: #e67e22; }
+        input, button { padding: 8px; margin: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        button { background-color: #e67e22; cursor: pointer; color: #fff; }
+        button:hover { background-color: #d35400; }
+        .meal-card { background: #f9f9f9; padding: 10px; border-radius: 8px; width: 250px; margin: 10px; display: inline-block; vertical-align: top; }
+        .meal-card img { width: 100%; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<h1>TheMealDB Explorer</h1>
+<input type="text" id="name" placeholder="Search meal by name">
+<button onclick="searchMeal()">Search</button>
+<button onclick="randomMeal()">I'm Feeling Hungry</button>
+
+<div id="results"></div>
+
+<script>
+    const apiBase = "/api/meal";
+
+    function searchMeal() {
+        const name = document.getElementById("name").value;
+        if (!name) return alert("Enter a meal name");
+        fetch(`${apiBase}/search?name=${encodeURIComponent(name)}`)
+            .then(res => res.json())
+            .then(data => renderMeals(data.meals));
+    }
+
+    function randomMeal() {
+        fetch(`${apiBase}/random`)
+            .then(res => res.json())
+            .then(data => renderMeals(data.meals));
+    }
+
+    function renderMeals(meals) {
+        const results = document.getElementById("results");
+        results.innerHTML = '';
+        if (meals) {
+            meals.forEach(meal => {
+                const card = document.createElement('div');
+                card.className = 'meal-card';
+                card.innerHTML = `
+                    <h3>${meal.strMeal}</h3>
+                    <img src="${meal.strMealThumb}" alt="${meal.strMeal}">
+                    <p><strong>Category:</strong> ${meal.strCategory}</p>
+                    <p><strong>Area:</strong> ${meal.strArea}</p>
+                    <p><strong>Instructions:</strong> ${meal.strInstructions.substring(0, 100)}...</p>
+                    <p><a href="${meal.strYoutube}" target="_blank">Watch on YouTube</a></p>
+                `;
+                results.appendChild(card);
+            });
+        } else {
+            results.innerHTML = '<p>No meals found</p>';
+        }
+    }
+</script>
+</body>
+</html>

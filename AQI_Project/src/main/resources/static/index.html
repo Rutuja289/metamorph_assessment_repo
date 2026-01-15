@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Air Quality Index Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            padding: 40px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            width: 400px;
+            border-radius: 6px;
+        }
+        button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 8px;
+        }
+        pre {
+            background: #eee;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Air Quality Index</h2>
+
+    <input id="city" placeholder="Enter city name" />
+    <button onclick="search()">Search</button>
+
+    <pre id="result"></pre>
+</div>
+
+<script>
+    function search() {
+        const city = document.getElementById("city").value;
+
+        if (!city) {
+            alert("Please enter a city name");
+            return;
+        }
+
+        fetch(`/api/aqi?city=${city}`)
+            .then(response => response.json())
+            .then(data => {
+                const output = {
+                    City: data.data.city.name,
+                    AQI: data.data.aqi,
+                    DominantPollutant: data.data.dominentpol,
+                    PM25: data.data.iaqi.pm25?.v,
+                    PM10: data.data.iaqi.pm10?.v,
+                    Temperature: data.data.iaqi.t?.v,
+                    Humidity: data.data.iaqi.h?.v
+                };
+
+                document.getElementById("result").textContent =
+                    JSON.stringify(output, null, 2);
+            })
+            .catch(() => {
+                document.getElementById("result").textContent =
+                    "Error fetching AQI data";
+            });
+    }
+</script>
+
+</body>
+</html>

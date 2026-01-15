@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NASA APOD Explorer</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background-color: #0b0c10; color: #c5c6c7; }
+        h1 { color: #66fcf1; }
+        img { max-width: 80%; height: auto; border-radius: 8px; margin: 20px 0; }
+        input, button { padding: 8px 12px; margin: 5px; border-radius: 4px; border: none; }
+        button { background-color: #45a29e; color: #0b0c10; cursor: pointer; }
+        button:hover { background-color: #66fcf1; }
+        .explanation { max-width: 80%; margin: auto; text-align: justify; color: #c5c6c7; }
+    </style>
+</head>
+<body>
+<h1>NASA APOD Explorer</h1>
+<button onclick="loadToday()">Today’s APOD</button>
+<input type="date" id="apodDate">
+<button onclick="loadByDate()">View</button>
+
+<h2 id="title"></h2>
+<img id="image" src="" alt="">
+<p class="explanation" id="explanation"></p>
+
+<script>
+    const apiBase = "/api/apod";
+
+    function display(data) {
+        document.getElementById("title").innerText = data.title || '';
+        document.getElementById("image").src = data.url || '';
+        document.getElementById("explanation").innerText = data.explanation || '';
+    }
+
+    function loadToday() {
+        fetch(`${apiBase}/today`)
+            .then(res => res.json())
+            .then(display);
+    }
+
+    function loadByDate() {
+        const date = document.getElementById("apodDate").value;
+        if (!date) return alert("Select a date first");
+        fetch(`${apiBase}?date=${date}`)
+            .then(res => res.json())
+            .then(display);
+    }
+
+    window.onload = loadToday;
+</script>
+</body>
+</html>
